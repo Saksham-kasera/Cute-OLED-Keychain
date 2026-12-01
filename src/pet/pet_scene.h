@@ -56,6 +56,8 @@ private:
   uint32_t        whistleNoteAccumMs_;
   bool            sneezeBurstFired_;
   bool            stretchPeakFired_;
+  bool            lookRoll360_;
+  bool            lookFlipped_;
   float           idleGazeX_;
   float           idleGazeY_;
 

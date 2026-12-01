@@ -62,8 +62,9 @@ constexpr uint8_t     kDefaultMotionSens     = 3U;
 constexpr uint8_t     kSaverMaxBrightness    = 96U;
 constexpr uint8_t     kDimMaxBrightness      = 36U;
 constexpr uint8_t     kMinBrightness         = 16U;
-constexpr uint32_t    kAutoDimTimeoutMs      = 30000UL;  // Dim after 30 s idle
-constexpr uint32_t    kInactivitySleepMs     = 90000UL;  // Sleep after 90 s idle
+constexpr uint32_t    kAutoDimTimeoutMs      = 30000UL;  // Dim after 30 s idle (when battery <= 60%)
+constexpr uint32_t    kInactivitySleepMs     = 90000UL;  // Sleep after 90 s idle (when battery <= 60%)
+constexpr uint8_t     kAlwaysOnMinBatPct     = 60U;      // Never time out screen when battery > 60%
 constexpr uint32_t    kPocketLockSleepMs     = 5000UL;   // Sleep 5 s after pocket lock toast
 constexpr uint32_t    kShutdownBannerMs      = 1600UL;   // Non-blocking goodbye banner
 constexpr uint32_t    kMaxFrameDtMs          = 150UL;
@@ -360,7 +361,10 @@ void updateIdleAndSleep(uint32_t nowMs) {
     g_userBrightness = g_renderer.brightness();
   }
 
-  if (isSleepInhibited()) {
+  const bool pocketLocked = g_input.isPocketLocked();
+  const bool keepAlwaysOn = (!pocketLocked && g_power.battery().percent > kAlwaysOnMinBatPct);
+
+  if (isSleepInhibited() || keepAlwaysOn) {
     g_lastActivityMs = nowMs;
     if (!g_displayAwake) {
       g_renderer.setDisplayPower(true);
@@ -374,7 +378,6 @@ void updateIdleAndSleep(uint32_t nowMs) {
   }
 
   const uint32_t idleMs = static_cast<uint32_t>(nowMs - g_lastActivityMs);
-  const bool pocketLocked = g_input.isPocketLocked();
   const uint32_t dimAfterMs = pocketLocked ? 2200UL : kAutoDimTimeoutMs;
   const uint32_t sleepAfterMs = pocketLocked ? kPocketLockSleepMs : kInactivitySleepMs;
 

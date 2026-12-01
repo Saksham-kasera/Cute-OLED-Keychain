@@ -53,7 +53,7 @@ Compiled with PlatformIO (`espressif32 @ 6.9.0`, `esp32-c3-devkitm-1`, `-std=gnu
 
 | Resource / Artifact | Verified Measurement | Partition / Budget | Utilization & Headroom |
 |---|---:|---:|---|
-| **Firmware Flash (`app0` @ `0x010000`)** | **`1,539,804 B`** (`1,503.7 KB`) | `1,769,472 B` (`1,728 KB`) | **87.0%** (~224 KB free; dual-OTA `app1` @ `0x1C0000`) |
+| **Firmware Flash (`app0` @ `0x010000`)** | **`1,538,842 B`** (`1,502.8 KB`) | `1,769,472 B` (`1,728 KB`) | **87.0%** (~225 KB free; dual-OTA `app1` @ `0x1C0000`) |
 | **Static RAM (`.data` + `.bss`)** | **`61,148 B`** (`59.7 KB`) | `327,680 B` (`320 KB`) | **18.7%** (~260 KB dynamic heap before radio stack) |
 | **LittleFS Web Control Center (`0x370000`)** | **`70,156 B`** (`/www/index.html`) | `589,824 B` (`576 KB`) | **~11.9%** (~500 KB free for custom `128×64` animations) |
 | **Target Display Renderer** | Custom direct-`Wire` `RendererSH1106` | `128×64` 1-bpp (`OLED_COL_OFFSET = 2`) | Dirty-page `400 kHz` I2C flush (`100 kHz` auto-fallback) |
@@ -101,10 +101,11 @@ flowchart LR
 ## ✨ Feature Breakdown
 
 ### 1. 🐣 Living Pocket Pet (`PET_HOME`)
-- **20 procedural expressions** with cubic easing/tweening, natural random blinks, and gravity-following irises:
+- **Iconic Full-Screen v1-Style Face:** Frameless glowing anime eyes (`24×26`-proportioned sockets on `128×64` with gliding `10×12` dark irises, specular glints, 360° curious iris rolls, `///` blush slashes, and bold curved/filled smiles) — keeping **all 20 v2 expressions**, cubic tweening, natural blinking, and gravity-following irises:
   `NEUTRAL`, `HAPPY`, `EXCITED`, `LOVE`, `WINK`, `BLUSH`, `SLEEPY`, `ASLEEP`, `YAWN`, `DIZZY`, `PANIC`, `ANGRY`, `SAD`, `HUNGRY`, `CURIOUS`, `MUSIC_DANCE`, `FOCUS`, `PROUD`, `SICK_LOW_BAT`, `NOTIFICATION_ALERT`.
 - **5 unlockable species** (`Mochi Bot`, `Cat`, `Fox`, `Ghost`, `Bunny`) & **6 hats** (`None`, `Crown`, `Beanie`, `Wizard`, `Headphones`, `Halo`).
-- **Idle ecosystem & economy:** Random idle routines (stretch, whistle, dance, sneeze, chase fluttering particle butterfly, sleep with `Zzz` at night), plus hunger/energy/happiness decay, XP leveling, and coins persisted in NVS.
+- **Idle ecosystem & economy:** Random idle routines (360° iris roll, look-around, stretch, whistle, dance, sneeze, chase fluttering particle butterfly, sleep with `Zzz` at night), plus hunger/energy/happiness decay, XP leveling, and coins persisted in NVS.
+- **Smart Screen Timeout:** When battery is **above 60%** (or on USB power, unless manually Pocket Locked with `HOLD_BOTH_2S`), screen timeout is **disabled (Always On)** while burn-in pixel shifting and animations keep the OLED safe; below 60%, normal auto-dim (`30 s`) and inactivity sleep (`90 s`) conserve battery.
 
 ### 2. 🎮 16 Built-In Mini-Games (`GAME_HUB`)
 Every game scales proportionally from `IRenderer::width()` / `height()`, declares its control badges, awards coins, and saves high scores (`g00`–`g15`) in NVS `pet_scores`:

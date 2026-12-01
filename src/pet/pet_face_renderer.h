@@ -14,6 +14,13 @@ enum class ParticleKind : uint8_t {
   TEAR
 };
 
+enum class IrisStyle : uint8_t {
+  NORMAL_GLISTEN = 0,
+  SPARKLE_STAR,
+  HEART_PUPIL,
+  TINY_PANIC
+};
+
 struct FacePose {
   float eyeLookX;     // -1..+1
   float eyeLookY;     // -1..+1
@@ -40,7 +47,7 @@ public:
   // Set normalized gaze target (-1..+1, e.g. from IMU gravity tilt or idle look)
   void setGazeTarget(float nx, float ny);
 
-  // Set subtle body tilt parallax (-1..+1)
+  // Set subtle face parallax (-1..+1)
   void setTiltParallax(float tx, float ty);
 
   // Impulses for lively physical feedback
@@ -63,7 +70,7 @@ public:
   // Advance easing, blink state machine, particles, butterfly, and expression rhythms
   void update(uint32_t dtMs, PetExpression expr);
 
-  // Render full expressive pet face + species silhouette + hat + particles + butterfly
+  // Render full-screen v1-style expressive pet face + optional species/hat accents + particles
   void draw(IRenderer& r, PetSpecies species, PetHat hat, PetExpression expr) const;
 
   // Reusable compact mini-pet renderer for Music Remote, Games, Clock, etc.
@@ -105,34 +112,36 @@ private:
   uint32_t nextRand();
   float randRange(float lo, float hi);
 
-  // Modular proportional sub-renderers
-  void drawSpeciesBody(IRenderer& r, PetSpecies species, PetHat hat,
-                       int16_t cx, int16_t cy, int16_t faceW, int16_t faceH, int16_t u) const;
+  // Modular proportional v1-style sub-renderers
+  void drawSpeciesAccents(IRenderer& r, PetSpecies species, PetHat hat,
+                          int16_t cx, int16_t eyeY, int16_t W, int16_t H, int16_t u) const;
   void drawHat(IRenderer& r, PetHat hat,
-               int16_t cx, int16_t headTopY, int16_t faceW, int16_t faceH, int16_t u) const;
+               int16_t cx, int16_t eyeTopY, int16_t eyeSpanW, int16_t H, int16_t u) const;
   void drawEyes(IRenderer& r, PetExpression expr,
                 int16_t cx, int16_t eyeY, int16_t eyeSpacing,
                 int16_t eyeW, int16_t eyeH, int16_t u) const;
-  void drawSingleGlossyEye(IRenderer& r, int16_t ex, int16_t ey,
-                           int16_t eyeW, int16_t eyeH, float openness,
-                           float squint, float browTilt, bool isLeft,
-                           bool starHighlight, bool tinyPupil, bool watery) const;
-  void drawHeartShape(IRenderer& r, int16_t cx, int16_t cy, int16_t radius, Color c) const;
+  void drawV1Eye(IRenderer& r, int16_t ex, int16_t ey,
+                 int16_t eyeW, int16_t eyeH, float openness,
+                 float squint, float browTilt, bool isLeft,
+                 IrisStyle irisStyle, bool watery) const;
+  void drawV1Iris(IRenderer& r, int16_t ix, int16_t iy,
+                  int16_t irisW, int16_t irisH, IrisStyle style) const;
+  void drawChevronEye(IRenderer& r, int16_t cx, int16_t cy,
+                      int16_t w, int16_t h, bool upward, int16_t thickness) const;
   void drawSpiralEye(IRenderer& r, int16_t cx, int16_t cy, int16_t maxR, float spinOffset) const;
-  void drawArcEye(IRenderer& r, int16_t cx, int16_t cy, int16_t rx, int16_t ry,
-                  bool upward, int16_t thickness) const;
   void drawMouth(IRenderer& r, PetExpression expr,
-                 int16_t cx, int16_t mouthY, int16_t u) const;
+                 int16_t cx, int16_t mouthY, int16_t W, int16_t H, int16_t u) const;
   void drawBlush(IRenderer& r, int16_t cx, int16_t cheekY, int16_t cheekSpacing,
-                 int16_t u, float intensity) const;
+                 int16_t u, float intensity, bool leftOnly = false) const;
   void drawExpressionAccents(IRenderer& r, PetExpression expr,
-                             int16_t cx, int16_t cy, int16_t faceW, int16_t faceH, int16_t u) const;
+                             int16_t cx, int16_t eyeY, int16_t eyeSpacing,
+                             int16_t eyeW, int16_t eyeH, int16_t W, int16_t u) const;
   void drawParticles(IRenderer& r, int16_t u) const;
   void drawButterfly(IRenderer& r, int16_t u) const;
 
   FacePose      pose_;
   PetExpression lastExpr_;
-  float         exprBlendT_;     // 0..1 cubic transition progress on expression change
+  float         exprBlendT_;
 
   float         gazeTargetX_;
   float         gazeTargetY_;

@@ -1,5 +1,6 @@
 #include "pet_scene.h"
 #include "pet_state.h"
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -31,6 +32,8 @@ PetScene::PetScene()
     whistleNoteAccumMs_(0),
     sneezeBurstFired_(false),
     stretchPeakFired_(false),
+    lookRoll360_(false),
+    lookFlipped_(false),
     idleGazeX_(0.0f),
     idleGazeY_(0.0f),
     reactionRemainMs_(0),
@@ -61,6 +64,8 @@ void PetScene::onEnter(SystemContext& ctx) {
   whistleNoteAccumMs_ = 0;
   sneezeBurstFired_   = false;
   stretchPeakFired_   = false;
+  lookRoll360_        = false;
+  lookFlipped_        = false;
   idleGazeX_          = 0.0f;
   idleGazeY_          = 0.0f;
   reactionRemainMs_   = 0;
@@ -479,12 +484,15 @@ void PetScene::startNextIdleBehavior() {
   whistleNoteAccumMs_ = 0;
   sneezeBurstFired_   = false;
   stretchPeakFired_   = false;
+  lookRoll360_        = false;
+  lookFlipped_        = false;
 
   uint32_t roll = nextRand() % 100U;
   if (roll < 24U) {
     idleState_      = IdleBehavior::LOOK_AROUND;
-    idleDurationMs_ = 2800UL;
-    idleGazeX_      = ((nextRand() & 1U) == 0) ? -0.85f : 0.85f;
+    lookRoll360_    = ((nextRand() & 1U) == 0);
+    idleDurationMs_ = lookRoll360_ ? 2400UL : 2800UL;
+    idleGazeX_      = ((nextRand() & 1U) == 0) ? -0.90f : 0.90f;
     idleGazeY_      = -0.15f;
   } else if (roll < 38U) {
     idleState_      = IdleBehavior::YAWN;
@@ -558,11 +566,19 @@ void PetScene::updateIdleBehavior(SystemContext& ctx, uint32_t dtMs) {
 
   switch (idleState_) {
     case IdleBehavior::LOOK_AROUND:
-      if (idleElapsedMs_ > 1000UL && idleElapsedMs_ <= 2000UL) {
-        idleGazeX_ = -idleGazeX_;
-      } else if (idleElapsedMs_ > 2000UL) {
-        idleGazeX_ = 0.0f;
-        idleGazeY_ = -0.55f;
+      if (lookRoll360_) {
+        // Signature v1 360-degree curious iris roll
+        float ang = (static_cast<float>(idleElapsedMs_) / static_cast<float>(idleDurationMs_)) * 6.2831853f;
+        idleGazeX_ = std::cos(ang);
+        idleGazeY_ = std::sin(ang);
+      } else {
+        if (!lookFlipped_ && idleElapsedMs_ > 1000UL && idleElapsedMs_ <= 2000UL) {
+          lookFlipped_ = true;
+          idleGazeX_ = -idleGazeX_;
+        } else if (idleElapsedMs_ > 2000UL) {
+          idleGazeX_ = 0.0f;
+          idleGazeY_ = -0.55f;
+        }
       }
       break;
 
@@ -632,7 +648,8 @@ PetExpression PetScene::resolveActiveExpression(SystemContext& ctx) const {
   // Idle behavior expressions
   switch (idleState_) {
     case IdleBehavior::LOOK_AROUND:
-      return PetExpression::CURIOUS;
+      // Keep wide open v1 anime eyes (NEUTRAL) so 360-deg iris roll & look-around shine!
+      return PetExpression::NEUTRAL;
     case IdleBehavior::YAWN:
       return PetExpression::YAWN;
     case IdleBehavior::STRETCH:
@@ -696,7 +713,7 @@ void PetScene::update(SystemContext& ctx, uint32_t dtMs) {
   face_.setTiltParallax(gx, gy);
 
   // Slight vertical centering when stats bar is active
-  face_.setVerticalShiftFrac(showStatsBar_ ? -0.02f : 0.0f);
+  face_.setVerticalShiftFrac(showStatsBar_ ? -0.045f : 0.0f);
 
   PetExpression activeExpr = resolveActiveExpression(ctx);
   face_.update(dtMs, activeExpr);

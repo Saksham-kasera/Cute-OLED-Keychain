@@ -170,7 +170,7 @@ Confirm the PlatformIO build output matches these **verified baseline pass crite
 
 | Build Artifact / Resource | Verified Baseline | Pass Criterion / Notes |
 |---|---|---|
-| **Firmware Flash (`app0` OTA slot at `0x010000`)** | **`1,539,804 / 1,769,472 B` (`87.0%`)** | Must fit inside `0x1B0000` (`1,769,472 B`) with ~224 KB OTA headroom |
+| **Firmware Flash (`app0` OTA slot at `0x010000`)** | **`1,538,842 / 1,769,472 B` (`87.0%`)** | Must fit inside `0x1B0000` (`1,769,472 B`) with ~225 KB OTA headroom |
 | **Static RAM (`327,680 B` total)** | **`61,148 / 327,680 B` (`18.7%`)** | Leaves ~260 KB dynamic heap (Wi-Fi & BLE strictly mutually exclusive) |
 | **LittleFS Image (`littlefs.bin` at `0x370000`)** | **`576 KB` (`0x090000` = `589,824 B`) partition** | `data/www/index.html` is **`70,156 B`** (~11.9% of 576 KB; ~500 KB free for custom `128×64` images/animations) |
 
