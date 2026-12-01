@@ -1,0 +1,25 @@
+# PlatformIO build & library cache
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# Editor / IDE metadata
+.vscode/
+*.code-workspace
+
+# Build artifacts / binaries
+*.bin
+*.elf
+*.map
+*.o
+*.d
+
+# Python / OS / Temp files
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp

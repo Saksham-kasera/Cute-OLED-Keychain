@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d12">
+<title>Pocket Pet Keychain — Control Center</title>
+<style>
+:root{
+  --bg:#090d12;--card:#111822;--card2:#16202e;--border:#213042;
+  --text:#e9f1fb;--muted:#8297b0;--accent:#38f2d0;--accent2:#25b8ff;
+  --amber:#f5b942;--danger:#ff5874;--violet:#9c7bff;--green:#39e58c;
+  --radius:14px;--font:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;min-height:100vh}
+body{padding-bottom:84px}
+header{position:sticky;top:0;z-index:30;background:rgba(9,13,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px 16px}
+.hdr-inner{max-width:920px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#061217;font-weight:900;font-size:15px;box-shadow:0 0 18px rgba(56,242,208,.28)}
+.brand h1{margin:0;font-size:16px;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:11px}
+.vitals{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--border);font-size:12px;color:var(--text);white-space:nowrap}
+.pill.ok{border-color:rgba(57,229,140,.4);color:var(--green)}
+.pill.warn{border-color:rgba(245,185,66,.45);color:var(--amber)}
+.pill.crit{border-color:rgba(255,88,116,.5);color:var(--danger)}
+.btn-icon{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12px}
+.btn-icon:active{transform:scale(.96)}
+
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(12,18,26,.96);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;color:var(--muted);padding:7px 4px;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;transition:.15s}
+nav.tabs button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button.active{color:var(--accent);background:rgba(56,242,208,.1)}
+
+@media(min-width:740px){
+  body{padding-bottom:36px}
+  nav.tabs{position:static;max-width:920px;margin:14px auto 0;border:1px solid var(--border);border-radius:14px;padding:5px;background:var(--card)}
+  nav.tabs button{flex-direction:row;justify-content:center;gap:8px;padding:10px 12px;font-size:13px}
+}
+
+main{max-width:920px;margin:14px auto;padding:0 14px}
+.tab-panel{display:none;animation:fadeIn .18s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.grid{display:grid;gap:14px}
+.grid-2{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:680px){.grid-2{grid-template-columns:1fr 1fr}}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card h2{margin:0 0 12px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3{margin:14px 0 8px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.sub{color:var(--muted);font-size:12px;margin:-6px 0 12px}
+
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row-between{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:8px}
+
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
+input[type=text],input[type=password],input[type=number],select{
+  width:100%;background:var(--card2);border:1px solid var(--border);color:var(--text);
+  border-radius:10px;padding:9px 11px;font-size:14px;outline:none;transition:border-color .15s
+}
+input:focus,select:focus{border-color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-weight:600;font-size:13px;cursor:pointer;transition:.14s;white-space:nowrap}
+.btn:hover{border-color:#354c66}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#041217;border-color:transparent}
+.btn.amber{background:rgba(245,185,66,.16);border-color:rgba(245,185,66,.45);color:var(--amber)}
+.btn.danger{background:rgba(255,88,116,.15);border-color:rgba(255,88,116,.45);color:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.active-tool{background:rgba(56,242,208,.18);border-color:var(--accent);color:var(--accent)}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* Stat bars */
+.stat{margin-bottom:10px}
+.stat-hdr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar{height:9px;border-radius:99px;background:#0a1017;overflow:hidden;border:1px solid var(--border)}
+.bar > i{display:block;height:100%;border-radius:99px;transition:width .35s ease}
+.bar.hunger i{background:linear-gradient(90deg,#ff9f43,#f5d042)}
+.bar.energy i{background:linear-gradient(90deg,#25b8ff,#38f2d0)}
+.bar.happy i{background:linear-gradient(90deg,#9c7bff,#ff6fa5)}
+
+/* Pet hero */
+.pet-hero{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.pet-avatar{width:68px;height:68px;border-radius:16px;background:#050a0f;border:2px solid var(--accent);box-shadow:0 0 20px rgba(56,242,208,.2) inset;display:grid;place-items:center;font-size:28px;flex-shrink:0;position:relative}
+.pet-avatar .hat-tag{position:absolute;top:-8px;right:-6px;background:var(--card2);border:1px solid var(--border);border-radius:99px;font-size:10px;padding:1px 6px;color:var(--amber)}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kpi{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;text-align:center}
+.kpi b{display:block;font-size:16px;color:var(--accent)}
+.kpi span{font-size:11px;color:var(--muted)}
+
+/* Picker chips */
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+.pick-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:8px 6px;font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:.14s}
+.pick-btn.sel{border-color:var(--accent);background:rgba(56,242,208,.14);color:var(--accent)}
+
+/* High scores */
+.scores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+.score-item{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.score-item b{color:var(--accent);font-variant-numeric:tabular-nums}
+
+/* VIP Chips */
+.chips{display:flex;flex-wrap:wrap;gap:7px;min-height:42px;padding:10px;background:#0b1118;border:1px dashed var(--border);border-radius:12px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(56,242,208,.12);border:1px solid rgba(56,242,208,.35);color:var(--text);font-size:13px;font-weight:500}
+.chip .chip-name{cursor:pointer}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.chip button:hover{color:var(--danger)}
+.chips-empty{color:var(--muted);font-size:12px;align-self:center}
+
+/* Toggle Switch */
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(33,48,66,.6)}
+.sw-row:last-child{border-bottom:0}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:.4px;margin-left:6px;vertical-align:middle}
+.b-urg{background:rgba(255,88,116,.2);color:var(--danger)}
+.b-hi{background:rgba(56,242,208,.18);color:var(--accent)}
+.b-med{background:rgba(245,185,66,.2);color:var(--amber)}
+.b-nor{background:rgba(130,151,176,.2);color:var(--muted)}
+.switch{position:relative;display:inline-block;width:44px;height:25px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#243345;border-radius:99px;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;height:19px;width:19px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slider{background:var(--accent)}
+.switch input:checked + .slider:before{transform:translateX(19px);background:#051419}
+
+/* Inbox list */
+.inbox-item{padding:9px 11px;background:var(--card2);border:1px solid var(--border);border-radius:10px;margin-bottom:7px;font-size:12px}
+.inbox-item .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:3px}
+
+/* OLED Pixel Studio */
+.oled-bezel{background:#040609;border:2px solid #263649;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 26px rgba(56,242,208,.09) inset;display:flex;flex-direction:column;align-items:center}
+.oled-wrap{position:relative;width:100%;max-width:512px;aspect-ratio:2/1;background:#000;border:1px solid #1b3140;border-radius:6px;overflow:hidden;touch-action:none}
+#oledCanvas{width:100%;height:100%;display:block;image-rendering:pixelated;cursor:crosshair}
+#gridOverlay{position:absolute;inset:0;pointer-events:none;opacity:0;background-size:calc(100% / 128) calc(100% / 64);background-image:linear-gradient(to right,rgba(56,242,208,.18) 1px,transparent 1px),linear-gradient(to bottom,rgba(56,242,208,.18) 1px,transparent 1px)}
+#gridOverlay.show{opacity:1}
+
+.filmstrip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.frame-thumb{flex-shrink:0;background:#000;border:2px solid var(--border);border-radius:8px;padding:3px;cursor:pointer;text-align:center}
+.frame-thumb.sel{border-color:var(--accent);box-shadow:0 0 10px rgba(56,242,208,.35)}
+.frame-thumb canvas{width:64px;height:32px;display:block;image-rendering:pixelated}
+.frame-thumb span{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+
+.gallery-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--card2);border:1px solid var(--border);border-radius:11px;margin-bottom:8px}
+.gallery-item.is-active{border-color:var(--accent)}
+
+/* Segmented 1..5 */
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:9px;padding:8px 0;font-weight:700;cursor:pointer}
+.seg button.sel{background:rgba(56,242,208,.16);border-color:var(--accent);color:var(--accent)}
+
+/* Progress */
+.prog{height:10px;border-radius:99px;background:#0b1118;border:1px solid var(--border);overflow:hidden;margin:10px 0;display:none}
+.prog > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s}
+
+/* Toast */
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%) translateY(-14px);z-index:100;background:#152231;border:1px solid var(--accent);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 8px 28px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:var(--danger);color:#ffd2da}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.field{margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="logo">PP</div>
+      <div>
+        <h1 id="hdrPetName">Pocket Pet</h1>
+        <small id="hdrSub">Keychain Control Center</small>
+      </div>
+    </div>
+    <div class="vitals">
+      <span class="pill" id="pillBat">--%</span>
+      <span class="pill" id="pillSteps">0 steps</span>
+      <span class="pill" id="pillTime">--:--</span>
+      <button class="btn-icon" onclick="refreshAll()" title="Refresh">&#x21bb;</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="active" data-tab="tab-pet" onclick="switchTab('tab-pet',this)">
+    <svg viewBox="0 0 24 24"><path d="M12 21c-4.5 0-8-2.8-8-7.5C4 9.5 7 5 12 5s8 4.5 8 8.5c0 4.7-3.5 7.5-8 7.5Z"/><circle cx="9.2" cy="13" r="1"/><circle cx="14.8" cy="13" r="1"/><path d="M10 16.5c.8.7 3.2.7 4 0"/></svg>
+    <span>Pet &amp; Stats</span>
+  </button>
+  <button data-tab="tab-contacts" onclick="switchTab('tab-contacts',this)">
+    <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+    <span>VIP Contacts</span>
+  </button>
+  <button data-tab="tab-studio" onclick="switchTab('tab-studio',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L9 18"/></svg>
+    <span>Pixel Studio</span>
+  </button>
+  <button data-tab="tab-settings" onclick="switchTab('tab-settings',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<main>
+  <!-- ===================== TAB 1: PET & DASHBOARD ===================== -->
+  <section id="tab-pet" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>Live Pet Status</span><span class="pill" id="petExprBadge">NEUTRAL</span></h2>
+        <div class="pet-hero">
+          <div class="pet-avatar" id="petAvatar">&#x1F916;<span class="hat-tag" id="petHatTag">None</span></div>
+          <div style="flex:1">
+            <div style="font-size:18px;font-weight:700" id="petNameDisplay">Mochi</div>
+            <div style="font-size:12px;color:var(--muted)" id="petSpeciesLabel">Mochi Bot</div>
+            <div class="kpi-row">
+              <div class="kpi"><b id="petLevel">1</b><span>Level</span></div>
+              <div class="kpi"><b id="petCoins">0</b><span>Coins</span></div>
+              <div class="kpi"><b id="petXp">0</b><span>XP</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-hdr"><span>Hunger</span><b id="valHunger">0%</b></div>
+          <div class="bar hunger"><i id="barHunger" style="width:0%"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-hdr"><span>Energy</span><b id="valEnergy">0%</b></div>
+          <div class="bar energy"><i id="barEnergy" style="width:0%"></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-hdr"><span>Happiness</span><b id="valHappy">0%</b></div>
+          <div class="bar happy"><i id="barHappy" style="width:0%"></i></div>
+        </div>
+
+        <h3>Interact Live</h3>
+        <div class="row">
+          <button class="btn primary" onclick="petAction('feed')">Feed (+25)</button>
+          <button class="btn" onclick="petAction('pet')">Pet Gently</button>
+          <button class="btn" onclick="petAction('boop')">Boop</button>
+        </div>
+
+        <h3>Test OLED Expression</h3>
+        <div class="row">
+          <select id="exprSelect" style="flex:1"></select>
+          <button class="btn amber" onclick="triggerExpression()">Show on OLED</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Customize Companion</h2>
+        <div class="field">
+          <label for="petNameInput">Pet Name (max 15 chars)</label>
+          <div class="row">
+            <input type="text" id="petNameInput" maxlength="15" placeholder="Mochi" style="flex:1">
+            <button class="btn primary" onclick="savePetName()">Save</button>
+          </div>
+        </div>
+
+        <h3>Species</h3>
+        <div class="picker" id="speciesPicker"></div>
+
+        <h3>Hat / Accessory</h3>
+        <div class="picker" id="hatPicker"></div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <h2><span>Device Vitals</span><button class="btn sm" onclick="syncBrowserTime()">Sync Clock from Device</button></h2>
+        <div class="scores-grid" id="vitalsGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>16-Game Arcade High Scores</span><span class="sub" style="margin:0">Stored in NVS</span></h2>
+        <div class="scores-grid" id="scoresGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: VIP CONTACTS & ALERTS ===================== -->
+  <section id="tab-contacts" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2><span>WhatsApp VIP Contact Allowlist</span><span class="pill" id="vipCountPill">0 VIPs</span></h2>
+        <p class="sub">Add exact WhatsApp contact names or group chat titles. When "Other WhatsApp" is OFF, only these VIP chats alert your keychain.</p>
+
+        <div class="row">
+          <input type="text" id="vipInput" placeholder="e.g. Mom, Bestie, Family Group" style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addVipFromInput();}">
+          <button class="btn primary" onclick="addVipFromInput()">+ Add</button>
+        </div>
+
+        <div class="chips" id="vipChips"></div>
+
+        <div class="row-between">
+          <small style="color:var(--muted)">Tip: tap a chip to fill the Test Alert sender.</small>
+          <button class="btn primary" id="btnSaveVip" onclick="saveContacts(true)">Save VIP List</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Notification Priority &amp; Switches</h2>
+        <p class="sub">Priority order: <b>Calls &gt; WhatsApp VIP &gt; Email &gt; General Apps</b></p>
+
+        <div class="sw-row">
+          <div><b>Incoming Calls</b><span class="badge b-urg">URGENT</span><div style="font-size:11px;color:var(--muted)">Persistent OLED banner until dismissed</div></div>
+          <label class="switch"><input type="checkbox" id="swCall"><span class="slider"></span></label>
+        </div>
+        <div class="sw-row">
+          <div><b>WhatsApp VIP Chats</b><span class="badge b-hi">HIGH</span><div style="font-size:11px;color:var(--muted)">Only contacts in your VIP list</div></div>
+          <label class="switch"><input type="checkbox" id="swWaVip"><span class="slider"></span></label>
+        </div>
+        <div class="sw-row">
+          <div><b>Other WhatsApp Chats</b><span class="badge b-nor">NORMAL</span><div style="font-size:11px;color:var(--muted)">Off by default to avoid noise</div></div>
+          <label class="switch"><input type="checkbox" id="swWaOther"><span class="slider"></span></label>
+        </div>
+        <div class="sw-row">
+          <div><b>Email Alerts</b><span class="badge b-med">MEDIUM</span><div style="font-size:11px;color:var(--muted)">Gmail / Outlook / Mail notifications</div></div>
+          <label class="switch"><input type="checkbox" id="swEmail"><span class="slider"></span></label>
+        </div>
+        <div class="sw-row">
+          <div><b>General Apps</b><span class="badge b-nor">NORMAL</span><div style="font-size:11px;color:var(--muted)">Calendar, deliveries, other apps</div></div>
+          <label class="switch"><input type="checkbox" id="swApp"><span class="slider"></span></label>
+        </div>
+
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn primary" onclick="saveContacts(false)">Save Switches</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="card">
+        <h2>Send Live Test Notification to Keychain</h2>
+        <p class="sub">Verify how alerts look on your 1.3&quot; OLED and test VIP filtering live.</p>
+        <div class="grid-2" style="gap:10px">
+          <div class="field">
+            <label for="testCat">Category</label>
+            <select id="testCat">
+              <option value="call">Incoming Call (URGENT)</option>
+              <option value="whatsapp" selected>WhatsApp (VIP-filtered)</option>
+              <option value="email">Email (MEDIUM)</option>
+              <option value="app">General App (NORMAL)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="testSender">Sender / Chat Name</label>
+            <input type="text" id="testSender" maxlength="27" value="Mom">
+          </div>
+        </div>
+        <div class="field">
+          <label for="testBody">Message Preview</label>
+          <input type="text" id="testBody" maxlength="90" value="Are you free for coffee?">
+        </div>
+        <div class="row-between">
+          <label class="row" style="margin:0;cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="testBypass"> Bypass VIP filter
+          </label>
+          <button class="btn amber" onclick="sendTestAlert()">Send Test to OLED</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Keychain Inbox</h2>
+        <div id="inboxList"><p class="sub">No notifications received yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: DISPLAY IMAGES & PIXEL STUDIO ===================== -->
+  <section id="tab-studio" class="tab-panel">
+    <div class="card">
+      <h2><span>128&times;64 OLED Pixel Studio</span><span class="pill mono" id="studioDimPill">128&times;64 1-bpp</span></h2>
+
+      <div class="oled-bezel">
+        <div class="oled-wrap">
+          <canvas id="oledCanvas" width="128" height="64"></canvas>
+          <div id="gridOverlay"></div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm active-tool" id="toolPen" onclick="setTool('pen')">Pen</button>
+        <button class="btn sm" id="toolErase" onclick="setTool('erase')">Eraser</button>
+        <button class="btn sm" id="toolFill" onclick="setTool('fill')">Fill</button>
+        <select id="brushSize" style="width:auto;padding:5px 8px;font-size:12px">
+          <option value="1">1 px</option>
+          <option value="2">2 px</option>
+          <option value="4">4 px</option>
+        </select>
+        <button class="btn sm" id="btnGrid" onclick="toggleGrid()">Grid</button>
+        <button class="btn sm" onclick="invertFrame()">Invert</button>
+        <button class="btn sm" onclick="flipFrameH()">Flip H</button>
+        <button class="btn sm" onclick="clearFrame()">Clear</button>
+        <button class="btn sm" onclick="undoDraw()">Undo</button>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="stampText" placeholder="Stamp text onto OLED..." maxlength="21" style="flex:1;min-width:160px">
+        <select id="stampSize" style="width:auto;padding:8px">
+          <option value="10">Small</option>
+          <option value="16" selected>Medium</option>
+          <option value="26">Big</option>
+        </select>
+        <button class="btn sm" onclick="stampTextOnCanvas()">Stamp Text</button>
+      </div>
+
+      <h3>Animation Frames (<span id="frameCountLbl">1</span> / 16)</h3>
+      <div class="filmstrip" id="filmstrip"></div>
+      <div class="row">
+        <button class="btn sm" onclick="addFrame(false)">+ Blank Frame</button>
+        <button class="btn sm" onclick="addFrame(true)">Duplicate Frame</button>
+        <button class="btn sm danger" onclick="deleteCurrentFrame()">Delete Frame</button>
+        <button class="btn sm amber" id="btnPlayAnim" onclick="togglePlayAnim()">&#x25B6; Play</button>
+        <div class="row" style="margin-left:auto">
+          <label for="frameDelay" style="margin:0">Delay:</label>
+          <input type="number" id="frameDelay" min="30" max="5000" step="10" value="160" style="width:82px;padding:6px 8px">
+          <span style="font-size:12px;color:var(--muted)">ms</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="card">
+        <h2>Convert PNG / JPG / GIF-Frames</h2>
+        <p class="sub">100% offline in your browser! Select 1 image or multiple images for an animation.</p>
+        <div class="field">
+          <input type="file" id="imgFileInput" accept="image/*" multiple onchange="handleImageFiles(this.files)" style="width:100%;color:var(--muted)">
+        </div>
+        <div class="field">
+          <label>Brightness Threshold: <b id="lblThresh">128</b></label>
+          <input type="range" id="rngThresh" min="0" max="255" value="128" oninput="lblThresh.textContent=this.value;reconvertLoadedImages()">
+        </div>
+        <div class="field">
+          <label>Contrast: <b id="lblContrast">0</b></label>
+          <input type="range" id="rngContrast" min="-100" max="100" value="0" oninput="lblContrast.textContent=this.value;reconvertLoadedImages()">
+        </div>
+        <div class="row-between">
+          <label class="row" style="margin:0;cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkDither" checked onchange="reconvertLoadedImages()"> Floyd-Steinberg Dither
+          </label>
+          <label class="row" style="margin:0;cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkInvertImg" onchange="reconvertLoadedImages()"> Invert
+          </label>
+          <select id="fitMode" style="width:auto;padding:6px 8px;font-size:12px" onchange="reconvertLoadedImages()">
+            <option value="contain">Fit (Contain)</option>
+            <option value="cover">Fill (Cover)</option>
+            <option value="stretch">Stretch</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Upload to Keychain OLED</h2>
+        <p class="sub">Saves directly to LittleFS <code>/custom/</code> as compact 1-bpp monochrome frames.</p>
+        <div class="field">
+          <label for="imgNameInput">Image Name (letters, numbers, _ -)</label>
+          <input type="text" id="imgNameInput" maxlength="23" placeholder="my_art" value="my_art">
+        </div>
+        <div class="row-between" style="margin-top:12px">
+          <label class="row" style="margin:0;cursor:pointer;color:var(--text)">
+            <input type="checkbox" id="chkActivateNow" checked> Show on OLED immediately
+          </label>
+          <button class="btn primary" id="btnUploadImg" onclick="uploadImageToKeychain()">Upload to Keychain</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2><span>Saved Keychain Gallery</span><span class="pill" id="galleryCountPill">0 / 8</span></h2>
+      <div id="galleryList"><p class="sub">No custom images uploaded yet.</p></div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 4: ALL SETTINGS & WI-FI ===================== -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Wi-Fi Network Setup</h2>
+        <p class="sub">Add home or hotspot Wi-Fi for background weather, NTP clock &amp; cloud alerts.</p>
+        <div id="savedWifiList" class="row" style="margin-bottom:10px"></div>
+        <div class="field">
+          <label for="wifiSsid">Wi-Fi SSID</label>
+          <input type="text" id="wifiSsid" placeholder="Network name" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="wifiPass">Wi-Fi Password</label>
+          <input type="password" id="wifiPass" placeholder="Password (leave blank if open)">
+        </div>
+        <button class="btn primary" onclick="saveWifi()">Save Wi-Fi Network</button>
+      </div>
+
+      <div class="card">
+        <h2>Display &amp; Sensor Tuning</h2>
+        <div class="field">
+          <label>OLED Brightness: <b id="lblBright">180</b> / 255</label>
+          <input type="range" id="rngBright" min="5" max="255" value="180" oninput="lblBright.textContent=this.value">
+        </div>
+        <div class="field">
+          <label>Touch Sensitivity (1 = Firm / Slow, 5 = Gentle / Fast)</label>
+          <div class="seg" id="segTouch"></div>
+        </div>
+        <div class="field">
+          <label>Motion / Shake Sensitivity (1 = Low, 5 = High)</label>
+          <div class="seg" id="segMotion"></div>
+        </div>
+        <div class="row-between" style="margin-top:12px">
+          <button class="btn amber" onclick="calibrateImu()">Calibrate IMU (Keep Flat)</button>
+          <button class="btn primary" onclick="saveHardwareSettings()">Save Tuning</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="card">
+        <h2>Time, Alarm &amp; Weather</h2>
+        <div class="field">
+          <label for="tzSelect">Timezone Offset</label>
+          <select id="tzSelect"></select>
+        </div>
+        <div class="grid-2" style="gap:8px">
+          <div class="field">
+            <label for="alarmHour">Alarm Hour (0-23)</label>
+            <input type="number" id="alarmHour" min="0" max="23" value="7">
+          </div>
+          <div class="field">
+            <label for="alarmMin">Alarm Minute (0-59)</label>
+            <input type="number" id="alarmMin" min="0" max="59" value="30">
+          </div>
+        </div>
+        <div class="sw-row" style="padding-top:2px;margin-bottom:8px">
+          <b>Enable Daily Alarm</b>
+          <label class="switch"><input type="checkbox" id="alarmEnabled"><span class="slider"></span></label>
+        </div>
+        <div class="grid-2" style="gap:8px">
+          <div class="field">
+            <label for="weatherLat">Weather Latitude</label>
+            <input type="number" id="weatherLat" step="0.0001" placeholder="37.7749">
+          </div>
+          <div class="field">
+            <label for="weatherLon">Weather Longitude</label>
+            <input type="number" id="weatherLon" step="0.0001" placeholder="-122.4194">
+          </div>
+        </div>
+        <div class="field">
+          <label for="tickerSym">Ticker Symbol (Stocks / Crypto)</label>
+          <input type="text" id="tickerSym" maxlength="20" placeholder="BTC-USD">
+        </div>
+        <div class="row-between">
+          <button class="btn sm" onclick="useBrowserGeo()">Use My Location</button>
+          <button class="btn primary" onclick="saveTimeWeatherSettings()">Save Time &amp; Weather</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cloud Alerts &amp; Smart Home</h2>
+        <p class="sub">Optional push integrations (leave empty to disable).</p>
+        <div class="field">
+          <label for="ntfyTopic">ntfy.sh Topic</label>
+          <input type="text" id="ntfyTopic" maxlength="60" placeholder="my-secret-pet-topic">
+        </div>
+        <div class="field">
+          <label for="tgToken">Telegram Bot Token</label>
+          <input type="text" id="tgToken" maxlength="92" placeholder="123456:ABC-DEF...">
+        </div>
+        <div class="field">
+          <label for="tgChat">Telegram Chat ID</label>
+          <input type="text" id="tgChat" maxlength="30" placeholder="987654321">
+        </div>
+        <div class="field">
+          <label for="discordUrl">Discord Webhook URL</label>
+          <input type="text" id="discordUrl" maxlength="156" placeholder="https://discord.com/api/webhooks/...">
+        </div>
+        <div class="field">
+          <label for="mqttHost">MQTT Broker Host (Home Assistant)</label>
+          <input type="text" id="mqttHost" maxlength="60" placeholder="192.168.1.50">
+        </div>
+        <div style="text-align:right">
+          <button class="btn primary" onclick="saveCloudSettings()">Save Cloud Config</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="card">
+        <h2>OTA Firmware Update</h2>
+        <p class="sub">Flash a compiled <code>firmware.bin</code> over Wi-Fi. Keep battery &gt;30% or USB-C connected.</p>
+        <div class="field">
+          <input type="file" id="otaFile" accept=".bin" style="width:100%;color:var(--muted)">
+        </div>
+        <div class="prog" id="otaProg"><i id="otaProgBar"></i></div>
+        <div class="row-between">
+          <small id="otaStatus" style="color:var(--muted)">Ready</small>
+          <button class="btn amber" id="btnOta" onclick="uploadOta()">Flash Firmware (.bin)</button>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(255,88,116,.35)">
+        <h2 style="color:var(--danger)">Danger Zone — Factory Reset</h2>
+        <p class="sub">Erases all NVS settings, Wi-Fi passwords, pet progress, VIP list, and high scores, then reboots.</p>
+        <div class="row">
+          <input type="text" id="resetConfirm" placeholder='Type RESET to confirm' style="flex:1">
+          <button class="btn danger" onclick="doFactoryReset()">Factory Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ===================== CONSTANTS & STATE =====================
+let OLED_W = 128, OLED_H = 64;
+const SPECIES = [
+  {id:0,name:'Mochi Bot',icon:'&#x1F916;'},
+  {id:1,name:'Cat',icon:'&#x1F431;'},
+  {id:2,name:'Fox',icon:'&#x1F98A;'},
+  {id:3,name:'Ghost',icon:'&#x1F47B;'},
+  {id:4,name:'Bunny',icon:'&#x1F430;'}
+];
+const HATS = ['None','Crown','Beanie','Wizard','Headphones','Halo'];
+const EXPRESSIONS = [
+  'Neutral','Happy','Excited','Love','Wink','Blush',
+  'Sleepy','Asleep','Yawn','Dizzy','Panic','Angry',
+  'Sad','Hungry','Curious','Music Dance','Focus',
+  'Proud','Low Battery','Alert'
+];
+const GAME_NAMES = [
+  'Pet Runner','Flappy Pet','Pet Snake','Breakout',
+  'Pet Pong','Space Pet','Pet Tetris','Stack Tower',
+  'Tilt Maze','Balance Pet','Doodle Pet','Treat Catch',
+  'Reaction Duel','Simon Pet','Memory Match','TicTacToe'
+];
+const TZ_PRESETS = [
+  [-43200,'UTC-12:00'],[-28800,'UTC-08:00 (PST)'],[-25200,'UTC-07:00 (MST)'],
+  [-21600,'UTC-06:00 (CST)'],[-18000,'UTC-05:00 (EST)'],[-14400,'UTC-04:00 (AST)'],
+  [-10800,'UTC-03:00'],[0,'UTC+00:00 (GMT/UTC)'],[3600,'UTC+01:00 (CET)'],
+  [7200,'UTC+02:00 (EET)'],[10800,'UTC+03:00'],[14400,'UTC+04:00 (GST)'],
+  [19800,'UTC+05:30 (IST)'],[21600,'UTC+06:00'],[25200,'UTC+07:00'],
+  [28800,'UTC+08:00 (SGT/CST)'],[32400,'UTC+09:00 (JST/KST)'],[36000,'UTC+10:00 (AEST)'],
+  [43200,'UTC+12:00 (NZST)']
+];
+
+let state = {
+  pet: {name:'Mochi',species:0,hat:0,expression:0,hunger:80,energy:80,happiness:80,coins:0,xp:0,level:1},
+  vipList: [],
+  touchSens: 3,
+  motionSens: 3,
+  activeImage: ''
+};
+
+// ===================== UTILITIES =====================
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ''; }, 2800);
+}
+
+async function api(url, opts) {
+  const res = await fetch(url, opts);
+  const txt = await res.text();
+  let data = {};
+  try { data = JSON.parse(txt); } catch (e) { data = {ok: false, error: txt || res.statusText}; }
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || ('HTTP ' + res.status));
+  }
+  return data;
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'tab-studio') renderCanvas();
+}
+
+// ===================== INIT STATIC UI =====================
+function initStaticControls() {
+  const exprSel = document.getElementById('exprSelect');
+  exprSel.innerHTML = EXPRESSIONS.map((e, i) => `<option value="${i}">${e}</option>`).join('');
+
+  document.getElementById('speciesPicker').innerHTML = SPECIES.map(s =>
+    `<button class="pick-btn" id="sp-${s.id}" onclick="setPetSpecies(${s.id})">${s.icon}<br>${s.name}</button>`
+  ).join('');
+
+  document.getElementById('hatPicker').innerHTML = HATS.map((h, i) =>
+    `<button class="pick-btn" id="hat-${i}" onclick="setPetHat(${i})">${h}</button>`
+  ).join('');
+
+  document.getElementById('segTouch').innerHTML = [1,2,3,4,5].map(n =>
+    `<button id="ts-${n}" onclick="selectSens('touch',${n})">${n}</button>`
+  ).join('');
+  document.getElementById('segMotion').innerHTML = [1,2,3,4,5].map(n =>
+    `<button id="ms-${n}" onclick="selectSens('motion',${n})">${n}</button>`
+  ).join('');
+
+  const tzSel = document.getElementById('tzSelect');
+  tzSel.innerHTML = TZ_PRESETS.map(([sec, lbl]) => `<option value="${sec}">${lbl}</option>`).join('');
+}
+
+// ===================== LOAD ALL DATA =====================
+async function refreshAll() {
+  try {
+    await Promise.all([loadStatus(), loadContacts(), loadSettings(), loadImages()]);
+  } catch (e) {
+    toast('Sync error: ' + e.message, true);
+  }
+}
+
+async function loadStatus() {
+  const d = await api('/api/status');
+  if (d.display) {
+    if (d.display.width && d.display.height && (d.display.width !== OLED_W || d.display.height !== OLED_H)) {
+      OLED_W = d.display.width; OLED_H = d.display.height;
+      initStudioCanvas();
+    }
+    state.activeImage = d.display.activeImage || '';
+    document.getElementById('studioDimPill').textContent = `${OLED_W}x${OLED_H} 1-bpp`;
+  }
+
+  if (d.pet) renderPet(d.pet);
+
+  // Header vitals
+  const bat = d.battery || {};
+  const batPct = bat.percent != null ? bat.percent : '--';
+  const batMv = bat.voltageMv != null ? (bat.voltageMv / 1000).toFixed(2) + 'V' : '';
+  const pillBat = document.getElementById('pillBat');
+  pillBat.textContent = (bat.chargingSuspected ? 'CHG ' : 'BAT ') + batPct + '% ' + batMv;
+  pillBat.className = 'pill ' + (bat.tier === 0 ? 'ok' : bat.tier === 1 ? 'warn' : 'crit');
+
+  const steps = d.motion ? (d.motion.steps || 0) : 0;
+  document.getElementById('pillSteps').textContent = steps.toLocaleString() + ' steps';
+
+  let timeStr = 'NEED SYNC';
+  if (d.time && d.time.timeValid && d.time.epochSec > 0) {
+    const dt = new Date((d.time.epochSec + (d.time.tzOffsetSec || 0)) * 1000);
+    const hh = String(dt.getUTCHours()).padStart(2, '0');
+    const mm = String(dt.getUTCMinutes()).padStart(2, '0');
+    timeStr = `${hh}:${mm}`;
+  }
+  document.getElementById('pillTime').textContent = timeStr;
+
+  // Vitals grid
+  const wifi = d.wifi || {};
+  const w = d.weather || {};
+  const uptimeMin = Math.floor((d.uptimeMs || 0) / 60000);
+  const vitals = [
+    ['Battery', `${batPct}% (${bat.voltageMv || 0} mV)`],
+    ['Power Tier', bat.tierName || '--'],
+    ['Daily Steps', steps.toLocaleString()],
+    ['Clock', timeStr],
+    ['IP Address', wifi.ip || 'AP Mode'],
+    ['Wi-Fi RSSI', wifi.connected ? `${wifi.rssiDbm} dBm` : 'AP Only'],
+    ['Weather', w.valid ? `${w.tempC.toFixed(1)} C (AQI ${w.aqiUs})` : 'Not synced'],
+    ['Memory / Up', `${Math.round((d.freeHeap || 0)/1024)} KB / ${uptimeMin}m`]
+  ];
+  document.getElementById('vitalsGrid').innerHTML = vitals.map(([k, v]) =>
+    `<div class="score-item"><span>${k}</span><b>${escHtml(v)}</b></div>`
+  ).join('');
+
+  // 16 High Scores
+  const scores = d.highScores || [];
+  document.getElementById('scoresGrid').innerHTML = GAME_NAMES.map((gn, idx) => {
+    const sc = scores[idx] || 0;
+    const num = String(idx + 1).padStart(2, '0');
+    return `<div class="score-item"><span>${num} ${gn}</span><b>${sc > 0 ? sc.toLocaleString() : '-'}</b></div>`;
+  }).join('');
+}
+
+function renderPet(p) {
+  state.pet = p;
+  const sp = SPECIES[p.species] || SPECIES[0];
+  document.getElementById('hdrPetName').textContent = p.name || 'Pocket Pet';
+  document.getElementById('petNameDisplay').textContent = p.name || 'Mochi';
+  document.getElementById('petNameInput').value = p.name || '';
+  document.getElementById('petSpeciesLabel').textContent = sp.name;
+  document.getElementById('petAvatar').innerHTML = `${sp.icon}<span class="hat-tag">${escHtml(HATS[p.hat] || 'None')}</span>`;
+  document.getElementById('petExprBadge').textContent = (EXPRESSIONS[p.expression] || 'NEUTRAL').toUpperCase();
+  document.getElementById('petLevel').textContent = p.level != null ? p.level : 1;
+  document.getElementById('petCoins').textContent = (p.coins || 0).toLocaleString();
+  document.getElementById('petXp').textContent = (p.xp || 0).toLocaleString();
+
+  setBar('Hunger', p.hunger || 0);
+  setBar('Energy', p.energy || 0);
+  setBar('Happy', p.happiness || 0);
+
+  SPECIES.forEach(s => {
+    const el = document.getElementById('sp-' + s.id);
+    if (el) el.classList.toggle('sel', s.id === p.species);
+  });
+  HATS.forEach((_, i) => {
+    const el = document.getElementById('hat-' + i);
+    if (el) el.classList.toggle('sel', i === p.hat);
+  });
+}
+
+function setBar(name, val) {
+  const v = Math.max(0, Math.min(100, val));
+  document.getElementById('val' + name).textContent = v + '%';
+  document.getElementById('bar' + name).style.width = v + '%';
+}
+
+// ===================== PET ACTIONS =====================
+async function postPet(payload, okMsg) {
+  try {
+    const d = await api('/api/pet', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (d.pet) renderPet(d.pet);
+    if (okMsg) toast(okMsg);
+  } catch (e) { toast(e.message, true); }
+}
+function petAction(action) { postPet({action}, action === 'feed' ? 'Fed pet!' : 'Pet interacted!'); }
+function setPetSpecies(id) { postPet({species: id}, 'Species updated!'); }
+function setPetHat(id) { postPet({hat: id}, 'Hat updated!'); }
+function savePetName() {
+  const name = document.getElementById('petNameInput').value.trim();
+  if (!name) return toast('Enter a pet name', true);
+  postPet({name}, 'Pet name saved!');
+}
+function triggerExpression() {
+  const expr = parseInt(document.getElementById('exprSelect').value, 10) || 0;
+  postPet({expression: expr, durationMs: 4000}, 'Expression sent to OLED!');
+}
+
+// ===================== CONTACTS & NOTIFICATIONS =====================
+async function loadContacts() {
+  const d = await api('/api/contacts');
+  state.vipList = Array.isArray(d.vipList) ? d.vipList : [];
+  renderVipChips();
+  const sw = d.switches || {};
+  document.getElementById('swCall').checked = !!sw.call;
+  document.getElementById('swWaVip').checked = !!sw.waVip;
+  document.getElementById('swWaOther').checked = !!sw.waOther;
+  document.getElementById('swEmail').checked = !!sw.email;
+  document.getElementById('swApp').checked = !!sw.app;
+
+  const hist = d.history || [];
+  const box = document.getElementById('inboxList');
+  if (!hist.length) {
+    box.innerHTML = '<p class="sub">No notifications in keychain inbox yet.</p>';
+  } else {
+    box.innerHTML = hist.map(h => `
+      <div class="inbox-item">
+        <div class="meta"><b>${escHtml((h.category || 'app').toUpperCase())} &bull; ${escHtml(h.sender)}</b><span>${h.unread ? 'UNREAD' : 'Read'}</span></div>
+        <div>${escHtml(h.body)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderVipChips() {
+  const wrap = document.getElementById('vipChips');
+  document.getElementById('vipCountPill').textContent = state.vipList.length + ' VIP' + (state.vipList.length === 1 ? '' : 's');
+  if (!state.vipList.length) {
+    wrap.innerHTML = '<span class="chips-empty">No VIP contacts yet. Add names like "Mom" or "Work Team".</span>';
+    return;
+  }
+  wrap.innerHTML = state.vipList.map((name, idx) => `
+    <span class="chip">
+      <span class="chip-name" onclick="fillTestSender(${idx})" title="Tap to test alert from this contact">${escHtml(name)}</span>
+      <button onclick="removeVip(${idx})" aria-label="Remove">&times;</button>
+    </span>
+  `).join('');
+}
+
+function addVipFromInput() {
+  const inp = document.getElementById('vipInput');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  raw.split(',').forEach(part => {
+    const clean = part.trim();
+    if (clean && !state.vipList.some(v => v.toLowerCase() === clean.toLowerCase())) {
+      state.vipList.push(clean);
+    }
+  });
+  inp.value = '';
+  renderVipChips();
+}
+
+function removeVip(idx) {
+  state.vipList.splice(idx, 1);
+  renderVipChips();
+}
+
+function fillTestSender(idx) {
+  const name = state.vipList[idx];
+  if (name) {
+    document.getElementById('testSender').value = name;
+    document.getElementById('testCat').value = 'whatsapp';
+    toast('Test sender set to "' + name + '"');
+  }
+}
+
+async function saveContacts(isVip) {
+  try {
+    const payload = {
+      vipList: state.vipList,
+      switches: {
+        call: document.getElementById('swCall').checked,
+        waVip: document.getElementById('swWaVip').checked,
+        waOther: document.getElementById('swWaOther').checked,
+        email: document.getElementById('swEmail').checked,
+        app: document.getElementById('swApp').checked
+      }
+    };
+    const d = await api('/api/contacts', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (d.vipTruncated) {
+      toast(d.notice || 'VIP list reached 191-byte limit; extra entries were truncated', true);
+      await loadContacts();
+    } else {
+      toast(isVip ? 'VIP contact list saved!' : 'Notification switches saved!');
+    }
+  } catch (e) { toast(e.message, true); }
+}
+
+async function sendTestAlert() {
+  try {
+    const d = await api('/api/contacts', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        testNotif: {
+          category: document.getElementById('testCat').value,
+          sender: document.getElementById('testSender').value.trim() || 'Web Test',
+          body: document.getElementById('testBody').value.trim() || 'Test notification',
+          bypassVip: document.getElementById('testBypass').checked
+        }
+      })
+    });
+    if (d.testAccepted) {
+      toast('Alert popped onto keychain OLED!');
+    } else {
+      toast('Filtered out by VIP/switch rules (check VIP list or switches)', true);
+    }
+    loadContacts();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ===================== PIXEL STUDIO & IMAGE CONVERTER =====================
+let frames = [];
+let curFrame = 0;
+let undoStack = [];
+let tool = 'pen';
+let drawing = false;
+let lastPt = null;
+let animTimer = null;
+let loadedSourceImages = []; // HTMLImageElement[] for live re-dithering
+
+function newBlankFrame() { return new Uint8Array(OLED_W * OLED_H); }
+
+function initStudioCanvas() {
+  const c = document.getElementById('oledCanvas');
+  c.width = OLED_W; c.height = OLED_H;
+  frames = [newBlankFrame()];
+  curFrame = 0;
+  undoStack = [];
+  // Draw a cute default welcome face on first open
+  drawDefaultSmiley(frames[0]);
+  renderCanvas();
+  renderFilmstrip();
+}
+
+function drawDefaultSmiley(px) {
+  const cx = OLED_W >> 1, cy = OLED_H >> 1;
+  for (let y = 0; y < OLED_H; y++) {
+    for (let x = 0; x < OLED_W; x++) {
+      const dx = x - cx, dy = y - cy;
+      const r2 = dx * dx + dy * dy;
+      if (r2 >= 400 && r2 <= 484) px[y * OLED_W + x] = 1;
+      if ((Math.hypot(x - (cx - 8), y - (cy - 5)) < 3) || (Math.hypot(x - (cx + 8), y - (cy - 5)) < 3)) px[y * OLED_W + x] = 1;
+      if (dy > 3 && r2 >= 110 && r2 <= 155 && Math.abs(dx) < 11) px[y * OLED_W + x] = 1;
+    }
+  }
+}
+
+function renderCanvas() {
+  const c = document.getElementById('oledCanvas');
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(OLED_W, OLED_H);
+  const px = frames[curFrame] || newBlankFrame();
+  for (let i = 0; i < px.length; i++) {
+    const on = px[i];
+    const o = i * 4;
+    img.data[o] = on ? 220 : 4;
+    img.data[o + 1] = on ? 255 : 8;
+    img.data[o + 2] = on ? 248 : 12;
+    img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+function renderFilmstrip() {
+  document.getElementById('frameCountLbl').textContent = frames.length;
+  const fs = document.getElementById('filmstrip');
+  fs.innerHTML = '';
+  frames.forEach((f, idx) => {
+    const div = document.createElement('div');
+    div.className = 'frame-thumb' + (idx === curFrame ? ' sel' : '');
+    div.onclick = () => { curFrame = idx; undoStack = []; renderCanvas(); renderFilmstrip(); };
+    const tc = document.createElement('canvas');
+    tc.width = OLED_W; tc.height = OLED_H;
+    const tctx = tc.getContext('2d');
+    const id = tctx.createImageData(OLED_W, OLED_H);
+    for (let i = 0; i < f.length; i++) {
+      const v = f[i] ? 240 : 0;
+      id.data[i * 4] = v; id.data[i * 4 + 1] = f[i] ? 255 : 0; id.data[i * 4 + 2] = v; id.data[i * 4 + 3] = 255;
+    }
+    tctx.putImageData(id, 0, 0);
+    div.appendChild(tc);
+    const sp = document.createElement('span');
+    sp.textContent = '#' + (idx + 1);
+    div.appendChild(sp);
+    fs.appendChild(div);
+  });
+}
+
+function pushUndo() {
+  undoStack.push(new Uint8Array(frames[curFrame]));
+  if (undoStack.length > 14) undoStack.shift();
+}
+
+function undoDraw() {
+  if (!undoStack.length) return toast('Nothing to undo');
+  frames[curFrame] = undoStack.pop();
+  renderCanvas(); renderFilmstrip();
+}
+
+function setTool(t) {
+  tool = t;
+  ['pen','erase','fill'].forEach(k => {
+    document.getElementById('tool' + k[0].toUpperCase() + k.slice(1)).classList.toggle('active-tool', k === t);
+  });
+}
+
+function toggleGrid() {
+  const g = document.getElementById('gridOverlay');
+  g.classList.toggle('show');
+  document.getElementById('btnGrid').classList.toggle('active-tool', g.classList.contains('show'));
+}
+
+function invertFrame() {
+  pushUndo();
+  const f = frames[curFrame];
+  for (let i = 0; i < f.length; i++) f[i] = f[i] ? 0 : 1;
+  renderCanvas(); renderFilmstrip();
+}
+
+function flipFrameH() {
+  pushUndo();
+  const src = new Uint8Array(frames[curFrame]);
+  const dst = frames[curFrame];
+  for (let y = 0; y < OLED_H; y++) {
+    for (let x = 0; x < OLED_W; x++) {
+      dst[y * OLED_W + x] = src[y * OLED_W + (OLED_W - 1 - x)];
+    }
+  }
+  renderCanvas(); renderFilmstrip();
+}
+
+function clearFrame() {
+  pushUndo();
+  frames[curFrame].fill(0);
+  renderCanvas(); renderFilmstrip();
+}
+
+function plotBrush(x, y, val) {
+  const sz = parseInt(document.getElementById('brushSize').value, 10) || 1;
+  const f = frames[curFrame];
+  const r0 = -Math.floor((sz - 1) / 2);
+  for (let dy = r0; dy < r0 + sz; dy++) {
+    for (let dx = r0; dx < r0 + sz; dx++) {
+      const nx = x + dx, ny = y + dy;
+      if (nx >= 0 && nx < OLED_W && ny >= 0 && ny < OLED_H) {
+        f[ny * OLED_W + nx] = val;
+      }
+    }
+  }
+}
+
+function drawLinePixels(x0, y0, x1, y1, val) {
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let err = dx + dy;
+  while (true) {
+    plotBrush(x0, y0, val);
+    if (x0 === x1 && y0 === y1) break;
+    const e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+function floodFill(sx, sy) {
+  const f = frames[curFrame];
+  const target = f[sy * OLED_W + sx];
+  const fillVal = target ? 0 : 1;
+  const stack = [[sx, sy]];
+  while (stack.length) {
+    const [x, y] = stack.pop();
+    if (x < 0 || x >= OLED_W || y < 0 || y >= OLED_H) continue;
+    if (f[y * OLED_W + x] !== target) continue;
+    f[y * OLED_W + x] = fillVal;
+    stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+}
+
+function canvasPoint(e) {
+  const c = document.getElementById('oledCanvas');
+  const r = c.getBoundingClientRect();
+  const x = Math.max(0, Math.min(OLED_W - 1, Math.floor((e.clientX - r.left) * OLED_W / r.width)));
+  const y = Math.max(0, Math.min(OLED_H - 1, Math.floor((e.clientY - r.top) * OLED_H / r.height)));
+  return [x, y];
+}
+
+function bindCanvasEvents() {
+  const c = document.getElementById('oledCanvas');
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    c.setPointerCapture(e.pointerId);
+    const [x, y] = canvasPoint(e);
+    pushUndo();
+    if (tool === 'fill') {
+      floodFill(x, y);
+      renderCanvas(); renderFilmstrip();
+      return;
+    }
+    drawing = true;
+    lastPt = [x, y];
+    plotBrush(x, y, tool === 'pen' ? 1 : 0);
+    renderCanvas();
+  });
+  c.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    e.preventDefault();
+    const [x, y] = canvasPoint(e);
+    drawLinePixels(lastPt[0], lastPt[1], x, y, tool === 'pen' ? 1 : 0);
+    lastPt = [x, y];
+    renderCanvas();
+  });
+  const endDraw = () => {
+    if (!drawing) return;
+    drawing = false; lastPt = null;
+    renderFilmstrip();
+  };
+  c.addEventListener('pointerup', endDraw);
+  c.addEventListener('pointercancel', endDraw);
+}
+
+function stampTextOnCanvas() {
+  const txt = document.getElementById('stampText').value.trim();
+  if (!txt) return toast('Enter text to stamp', true);
+  pushUndo();
+  const off = document.createElement('canvas');
+  off.width = OLED_W; off.height = OLED_H;
+  const octx = off.getContext('2d');
+  octx.fillStyle = '#000';
+  octx.fillRect(0, 0, OLED_W, OLED_H);
+  const sz = parseInt(document.getElementById('stampSize').value, 10) || 16;
+  octx.fillStyle = '#fff';
+  octx.font = `bold ${sz}px monospace`;
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText(txt, OLED_W / 2, OLED_H / 2, OLED_W - 4);
+  const img = octx.getImageData(0, 0, OLED_W, OLED_H).data;
+  const f = frames[curFrame];
+  for (let i = 0; i < f.length; i++) {
+    if (img[i * 4] > 110) f[i] = 1;
+  }
+  renderCanvas(); renderFilmstrip();
+}
+
+function addFrame(duplicate) {
+  if (frames.length >= 16) return toast('Maximum 16 animation frames', true);
+  const nf = duplicate ? new Uint8Array(frames[curFrame]) : newBlankFrame();
+  frames.splice(curFrame + 1, 0, nf);
+  curFrame++;
+  undoStack = [];
+  renderCanvas(); renderFilmstrip();
+}
+
+function deleteCurrentFrame() {
+  if (frames.length <= 1) return clearFrame();
+  frames.splice(curFrame, 1);
+  if (curFrame >= frames.length) curFrame = frames.length - 1;
+  undoStack = [];
+  renderCanvas(); renderFilmstrip();
+}
+
+function togglePlayAnim() {
+  const btn = document.getElementById('btnPlayAnim');
+  if (animTimer) {
+    clearInterval(animTimer); animTimer = null;
+    btn.innerHTML = '&#x25B6; Play';
+    renderFilmstrip();
+    return;
+  }
+  if (frames.length < 2) return toast('Add 2+ frames to animate');
+  const delay = Math.max(30, parseInt(document.getElementById('frameDelay').value, 10) || 160);
+  btn.textContent = 'Stop';
+  animTimer = setInterval(() => {
+    curFrame = (curFrame + 1) % frames.length;
+    renderCanvas();
+  }, delay);
+}
+
+// Image File -> 128x64 1-bpp Converter with Floyd-Steinberg Dithering
+async function handleImageFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const files = Array.from(fileList).slice(0, 16);
+  loadedSourceImages = [];
+  for (const file of files) {
+    const img = await new Promise((resolve, reject) => {
+      const u = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(u); resolve(im); };
+      im.onerror = () => { URL.revokeObjectURL(u); reject(new Error('Image decode failed')); };
+      im.src = u;
+    });
+    loadedSourceImages.push(img);
+  }
+  // Auto-suggest clean filename from first file
+  const base = files[0].name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 22);
+  if (base) document.getElementById('imgNameInput').value = base;
+  reconvertLoadedImages();
+  toast(`Converted ${loadedSourceImages.length} frame(s) to ${OLED_W}x${OLED_H}!`);
+}
+
+function reconvertLoadedImages() {
+  if (!loadedSourceImages.length) return;
+  const thresh = parseInt(document.getElementById('rngThresh').value, 10);
+  const contrast = parseInt(document.getElementById('rngContrast').value, 10);
+  const dither = document.getElementById('chkDither').checked;
+  const inv = document.getElementById('chkInvertImg').checked;
+  const mode = document.getElementById('fitMode').value;
+
+  const off = document.createElement('canvas');
+  off.width = OLED_W; off.height = OLED_H;
+  const octx = off.getContext('2d');
+  const cf = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+  frames = loadedSourceImages.map(im => {
+    octx.fillStyle = '#000';
+    octx.fillRect(0, 0, OLED_W, OLED_H);
+    let dx = 0, dy = 0, dw = OLED_W, dh = OLED_H;
+    if (mode !== 'stretch') {
+      const sr = im.width / im.height, dr = OLED_W / OLED_H;
+      const fitByW = (mode === 'contain') ? (sr > dr) : (sr < dr);
+      if (fitByW) { dw = OLED_W; dh = OLED_W / sr; dy = (OLED_H - dh) / 2; }
+      else { dh = OLED_H; dw = OLED_H * sr; dx = (OLED_W - dw) / 2; }
+    }
+    octx.drawImage(im, dx, dy, dw, dh);
+    const data = octx.getImageData(0, 0, OLED_W, OLED_H).data;
+    const gray = new Float32Array(OLED_W * OLED_H);
+    for (let i = 0; i < gray.length; i++) {
+      let g = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+      g = Math.max(0, Math.min(255, cf * (g - 128) + 128));
+      gray[i] = g;
+    }
+    const out = new Uint8Array(OLED_W * OLED_H);
+    for (let y = 0; y < OLED_H; y++) {
+      for (let x = 0; x < OLED_W; x++) {
+        const idx = y * OLED_W + x;
+        const oldVal = gray[idx];
+        const newBit = oldVal >= thresh ? 1 : 0;
+        out[idx] = inv ? (1 - newBit) : newBit;
+        if (dither) {
+          const err = oldVal - (newBit ? 255 : 0);
+          if (x + 1 < OLED_W) gray[idx + 1] += err * 7 / 16;
+          if (y + 1 < OLED_H) {
+            if (x > 0) gray[idx + OLED_W - 1] += err * 3 / 16;
+            gray[idx + OLED_W] += err * 5 / 16;
+            if (x + 1 < OLED_W) gray[idx + OLED_W + 1] += err * 1 / 16;
+          }
+        }
+      }
+    }
+    return out;
+  });
+  curFrame = 0;
+  undoStack = [];
+  renderCanvas(); renderFilmstrip();
+}
+
+function packAllFrames1bpp() {
+  const bytesPerFrame = (OLED_W * OLED_H) >> 3;
+  const bytesPerRow = OLED_W >> 3;
+  const buf = new Uint8Array(frames.length * bytesPerFrame);
+  frames.forEach((px, fIdx) => {
+    const base = fIdx * bytesPerFrame;
+    for (let y = 0; y < OLED_H; y++) {
+      for (let x = 0; x < OLED_W; x++) {
+        if (px[y * OLED_W + x]) {
+          buf[base + y * bytesPerRow + (x >> 3)] |= (0x80 >> (x & 7));
+        }
+      }
+    }
+  });
+  return buf;
+}
+
+function unpackHexFrame(hex) {
+  const px = new Uint8Array(OLED_W * OLED_H);
+  const bytesPerFrame = (OLED_W * OLED_H) >> 3;
+  const bytesPerRow = OLED_W >> 3;
+  for (let i = 0; i < bytesPerFrame; i++) {
+    const b = parseInt(hex.substr(i * 2, 2), 16) || 0;
+    const y = Math.floor(i / bytesPerRow);
+    const x0 = (i % bytesPerRow) * 8;
+    for (let bit = 0; bit < 8; bit++) {
+      px[y * OLED_W + x0 + bit] = (b & (0x80 >> bit)) ? 1 : 0;
+    }
+  }
+  return px;
+}
+
+async function uploadImageToKeychain() {
+  const name = document.getElementById('imgNameInput').value.trim().replace(/[^a-zA-Z0-9_-]+/g, '_');
+  if (!name) return toast('Enter a valid image name', true);
+  const delayMs = Math.max(30, Math.min(5000, parseInt(document.getElementById('frameDelay').value, 10) || 160));
+  const activate = document.getElementById('chkActivateNow').checked ? 1 : 0;
+  const btn = document.getElementById('btnUploadImg');
+  btn.disabled = true;
+  try {
+    const raw = packAllFrames1bpp();
+    const fd = new FormData();
+    fd.append('file', new Blob([raw], {type: 'application/octet-stream'}), name + '.bin');
+    const url = `/api/images?name=${encodeURIComponent(name)}&frames=${frames.length}&delayMs=${delayMs}&activate=${activate}`;
+    await api(url, {method: 'POST', body: fd});
+    toast(`Uploaded "${name}" (${frames.length}f) to keychain!`);
+    await loadImages();
+  } catch (e) {
+    toast('Upload failed: ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadImages() {
+  const d = await api('/api/images');
+  const list = d.images || [];
+  document.getElementById('galleryCountPill').textContent = `${list.length} / ${d.maxImages || 8}`;
+  const el = document.getElementById('galleryList');
+  if (!list.length) {
+    el.innerHTML = '<p class="sub">No custom images stored on keychain yet. Draw or convert one above!</p>';
+    return;
+  }
+  el.innerHTML = list.map(im => `
+    <div class="gallery-item ${im.active ? 'is-active' : ''}">
+      <div>
+        <b>${escHtml(im.name)}</b> ${im.active ? '<span class="badge b-hi">ACTIVE</span>' : ''}
+        <div style="font-size:11px;color:var(--muted)">${im.frames} frame${im.frames > 1 ? 's' : ''} &bull; ${im.delayMs} ms</div>
+      </div>
+      <div class="row">
+        <button class="btn sm primary" onclick="activateImage('${escHtml(im.name)}')">Show on OLED</button>
+        <button class="btn sm" onclick="loadImageToEditor('${escHtml(im.name)}', ${im.frames}, ${im.delayMs})">Edit</button>
+        <button class="btn sm danger" onclick="deleteImage('${escHtml(im.name)}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function activateImage(name) {
+  try {
+    await api('/api/images', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({name, activateOnly: true, activate: true})
+    });
+    toast(`Now showing "${name}" on OLED!`);
+    loadImages();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function loadImageToEditor(name, totalFrames, delayMs) {
+  try {
+    const loaded = [];
+    for (let i = 0; i < totalFrames; i++) {
+      const d = await api(`/api/images?preview=${encodeURIComponent(name)}&frame=${i}`);
+      loaded.push(unpackHexFrame(d.dataHex));
+    }
+    frames = loaded;
+    curFrame = 0;
+    undoStack = [];
+    loadedSourceImages = [];
+    document.getElementById('imgNameInput').value = name;
+    document.getElementById('frameDelay').value = delayMs || 160;
+    renderCanvas(); renderFilmstrip();
+    toast(`Loaded "${name}" into Pixel Studio!`);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function deleteImage(name) {
+  if (!confirm(`Delete "${name}" from keychain?`)) return;
+  try {
+    await api(`/api/images?name=${encodeURIComponent(name)}`, {method: 'DELETE'});
+    toast(`Deleted "${name}"`);
+    loadImages();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ===================== SETTINGS, WI-FI, OTA, RESET =====================
+async function loadSettings() {
+  const d = await api('/api/settings');
+  document.getElementById('rngBright').value = d.brightness != null ? d.brightness : 180;
+  document.getElementById('lblBright').textContent = document.getElementById('rngBright').value;
+  selectSens('touch', d.touchSens || 3);
+  selectSens('motion', d.motionSens || 3);
+
+  // Timezone select (add custom option if not in presets)
+  const tzSel = document.getElementById('tzSelect');
+  const tzVal = String(d.tzOffsetSec || 0);
+  if (![...tzSel.options].some(o => o.value === tzVal)) {
+    const opt = document.createElement('option');
+    opt.value = tzVal;
+    opt.textContent = `Custom (${(d.tzOffsetSec / 3600).toFixed(2)}h)`;
+    tzSel.appendChild(opt);
+  }
+  tzSel.value = tzVal;
+
+  document.getElementById('alarmHour').value = d.alarmHour != null ? d.alarmHour : 7;
+  document.getElementById('alarmMin').value = d.alarmMinute != null ? d.alarmMinute : 30;
+  document.getElementById('alarmEnabled').checked = !!d.alarmEnabled;
+
+  document.getElementById('weatherLat').value = d.lat != null ? d.lat : '';
+  document.getElementById('weatherLon').value = d.lon != null ? d.lon : '';
+  document.getElementById('tickerSym').value = d.ticker || '';
+  document.getElementById('ntfyTopic').value = d.ntfyTopic || '';
+  document.getElementById('tgToken').value = d.tgToken || '';
+  document.getElementById('tgChat').value = d.tgChat || '';
+  document.getElementById('discordUrl').value = d.discordUrl || '';
+  document.getElementById('mqttHost').value = d.mqttHost || '';
+
+  const ssids = d.wifiSsids || [];
+  document.getElementById('savedWifiList').innerHTML = ssids.length
+    ? ssids.map(s => `<span class="pill ok">Wi-Fi: ${escHtml(s)}</span>`).join('')
+    : '<span class="sub" style="margin:0">No saved Wi-Fi networks yet.</span>';
+}
+
+function selectSens(kind, n) {
+  if (kind === 'touch') state.touchSens = n; else state.motionSens = n;
+  const pref = kind === 'touch' ? 'ts-' : 'ms-';
+  [1,2,3,4,5].forEach(i => {
+    const b = document.getElementById(pref + i);
+    if (b) b.classList.toggle('sel', i === n);
+  });
+}
+
+async function postSettings(payload, msg) {
+  try {
+    const d = await api('/api/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (msg) toast(msg);
+    return d;
+  } catch (e) {
+    toast(e.message, true);
+    return null;
+  }
+}
+
+async function saveWifi() {
+  const ssid = document.getElementById('wifiSsid').value.trim();
+  const pass = document.getElementById('wifiPass').value;
+  if (!ssid) return toast('Enter Wi-Fi SSID', true);
+  const d = await postSettings({wifiSsid: ssid, wifiPass: pass}, 'Wi-Fi network saved!');
+  if (d) {
+    document.getElementById('wifiPass').value = '';
+    loadSettings();
+  }
+}
+
+function saveHardwareSettings() {
+  postSettings({
+    brightness: parseInt(document.getElementById('rngBright').value, 10),
+    touchSens: state.touchSens,
+    motionSens: state.motionSens
+  }, 'Display & sensor tuning saved!');
+}
+
+async function calibrateImu() {
+  toast('Calibrating IMU... keep keychain flat!');
+  const d = await postSettings({calibrateImu: true});
+  if (d) toast(d.imuCalibrated ? 'IMU calibrated!' : 'IMU calibration failed', !d.imuCalibrated);
+}
+
+function saveTimeWeatherSettings() {
+  postSettings({
+    tzOffsetSec: parseInt(document.getElementById('tzSelect').value, 10) || 0,
+    alarmHour: parseInt(document.getElementById('alarmHour').value, 10) || 0,
+    alarmMinute: parseInt(document.getElementById('alarmMin').value, 10) || 0,
+    alarmEnabled: document.getElementById('alarmEnabled').checked,
+    lat: parseFloat(document.getElementById('weatherLat').value) || 0,
+    lon: parseFloat(document.getElementById('weatherLon').value) || 0,
+    ticker: document.getElementById('tickerSym').value.trim()
+  }, 'Time, alarm & weather saved!');
+}
+
+function syncBrowserTime() {
+  const epoch = Math.floor(Date.now() / 1000);
+  const tzOffsetSec = -new Date().getTimezoneOffset() * 60;
+  postSettings({syncTimeEpoch: epoch, tzOffsetSec}, 'Keychain clock synced!').then(loadStatus);
+}
+
+function useBrowserGeo() {
+  if (!navigator.geolocation) return toast('Geolocation unavailable on HTTP AP', true);
+  navigator.geolocation.getCurrentPosition(pos => {
+    document.getElementById('weatherLat').value = pos.coords.latitude.toFixed(4);
+    document.getElementById('weatherLon').value = pos.coords.longitude.toFixed(4);
+    toast('Location filled! Tap Save.');
+  }, () => toast('Browser blocked location on local AP — type lat/lon manually', true));
+}
+
+function saveCloudSettings() {
+  postSettings({
+    ntfyTopic: document.getElementById('ntfyTopic').value.trim(),
+    tgToken: document.getElementById('tgToken').value.trim(),
+    tgChat: document.getElementById('tgChat').value.trim(),
+    discordUrl: document.getElementById('discordUrl').value.trim(),
+    mqttHost: document.getElementById('mqttHost').value.trim()
+  }, 'Cloud & smart home settings saved!');
+}
+
+function uploadOta() {
+  const inp = document.getElementById('otaFile');
+  if (!inp.files || !inp.files.length) return toast('Choose a firmware .bin file first', true);
+  const file = inp.files[0];
+  const prog = document.getElementById('otaProg');
+  const bar = document.getElementById('otaProgBar');
+  const st = document.getElementById('otaStatus');
+  const btn = document.getElementById('btnOta');
+  prog.style.display = 'block';
+  bar.style.width = '0%';
+  btn.disabled = true;
+  st.textContent = 'Uploading 0%...';
+
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/ota', true);
+  xhr.upload.onprogress = e => {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      bar.style.width = pct + '%';
+      st.textContent = `Flashing ${pct}%...`;
+    }
+  };
+  xhr.onload = () => {
+    btn.disabled = false;
+    try {
+      const d = JSON.parse(xhr.responseText);
+      if (xhr.status === 200 && d.ok) {
+        bar.style.width = '100%';
+        st.textContent = 'Success! Keychain rebooting...';
+        toast('OTA update complete! Rebooting keychain...');
+      } else {
+        st.textContent = 'Failed: ' + (d.error || xhr.status);
+        toast('OTA failed: ' + (d.error || xhr.status), true);
+      }
+    } catch (e) {
+      st.textContent = 'Error parsing response';
+      toast('OTA error', true);
+    }
+  };
+  xhr.onerror = () => {
+    btn.disabled = false;
+    st.textContent = 'Connection lost during upload';
+    toast('OTA connection failed', true);
+  };
+  const fd = new FormData();
+  fd.append('firmware', file, file.name);
+  xhr.send(fd);
+}
+
+async function doFactoryReset() {
+  const val = document.getElementById('resetConfirm').value.trim();
+  if (val !== 'RESET') return toast('Type RESET in all caps to confirm', true);
+  const d = await postSettings({factoryReset: true, confirm: 'RESET'});
+  if (d && d.ok) {
+    toast('Factory reset done! Keychain rebooting...');
+    document.getElementById('resetConfirm').value = '';
+  }
+}
+
+// ===================== BOOT =====================
+initStaticControls();
+initStudioCanvas();
+bindCanvasEvents();
+refreshAll();
+</script>
+</body>
+</html>
